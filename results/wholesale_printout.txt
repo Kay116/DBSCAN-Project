@@ -1,0 +1,20 @@
+wholesale: n = 440, d = 6
+
+No setting gives >= 2 clusters with <= 20% noise: DBSCAN finds one dense group plus outliers. Using eps=1.683, MinPts=12 (7.7% of points flagged as outliers).
+
+Top DBSCAN settings:
+   eps  min_pts  n_clusters  noise_frac  silhouette
+0.581        7           2    0.959091    0.722315
+0.758       12           2    0.900000    0.600017
+0.664        7           3    0.906818    0.556688
+0.866       12           2    0.656818    0.496189
+0.989       16           2    0.518182    0.437500
+0.758        7           3    0.722727    0.389171
+0.866       16           3    0.768182    0.376641
+0.989        7           2    0.327273    0.243698
+
+Comparison:
+                         method  n_clusters  noise_frac  silhouette  seconds
+DBSCAN (eps=1.683, min_pts=12)           1       0.077         NaN    0.006
+                 k-means (k=2)           2       0.000       0.276    0.002
+                    Ward (k=2)           2       0.000       0.258    0.026

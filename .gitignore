@@ -1,0 +1,19 @@
+# Datasets: document download links in README.md
+data/raw/*
+data/processed/*
+
+# Python temporary files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Notebook temporary files
+.ipynb_checkpoints/
+
+# Local Python environment
+.venv/
+# Previous version of the code (kept locally, not on GitHub)
+_old_version/
+
+# Taxi results (not shared)
+results/taxi_*

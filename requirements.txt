@@ -1,0 +1,6 @@
+numpy
+pandas
+matplotlib   # figures only
+pyarrow      # reading the taxi .parquet file only
+pytest       # tests
+scikit-learn # tests only: trusted reference implementation
