@@ -17,3 +17,6 @@ _old_version/
 
 # Taxi results (not shared)
 results/taxi_*
+
+# Report drafts (kept locally only)
+report/
