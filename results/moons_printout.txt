@@ -1,18 +1,21 @@
 moons: n = 400, d = 2
+SANITY CHECK: DBSCAN setting chosen by ARI against the true moons, k = 2.
+
+DBSCAN setting rule: labels
 
 Top DBSCAN settings:
-   eps  min_pts  n_clusters  noise_frac  silhouette      ARI      NMI
-0.144        4           2      0.0000    0.328487 1.000000 1.000000
-0.127        4           2      0.0000    0.328487 1.000000 1.000000
-0.144        8           2      0.0000    0.328487 1.000000 1.000000
-0.163        8           2      0.0000    0.328487 1.000000 1.000000
-0.163        4           2      0.0000    0.328487 1.000000 1.000000
-0.112        4           2      0.0125    0.325036 0.975111 0.947845
-0.127        8           3      0.0050    0.240445 0.884703 0.863478
-0.098        4           5      0.0225   -0.064803 0.760607 0.723549
+   eps  min_pts  n_clusters  noise_frac  silhouette  n_silhouette      ARI      NMI
+0.144        4           2      0.0000    0.328487           400 1.000000 1.000000
+0.127        4           2      0.0000    0.328487           400 1.000000 1.000000
+0.144        8           2      0.0000    0.328487           400 1.000000 1.000000
+0.163        8           2      0.0000    0.328487           400 1.000000 1.000000
+0.163        4           2      0.0000    0.328487           400 1.000000 1.000000
+0.112        4           2      0.0125    0.325036           395 0.975111 0.947845
+0.127        8           3      0.0050    0.240445           398 0.884703 0.863478
+0.098        4           5      0.0225   -0.064803           391 0.760607 0.723549
 
-Comparison:
-                        method  n_clusters  noise_frac  silhouette   ARI   NMI  seconds
-DBSCAN (eps=0.144, min_pts=4)           2         0.0       0.328 1.000 1.000    0.003
-                k-means (k=2)           2         0.0       0.494 0.284 0.218    0.002
-                   Ward (k=2)           2         0.0       0.443 0.510 0.525    0.021
+Comparison (all methods on the same 400 points):
+                        method  n_points  n_clusters  noise_frac  silhouette  n_silhouette   ARI   NMI  silhouette_on_dbscan_clustered  n_dbscan_clustered  seconds
+DBSCAN (eps=0.144, min_pts=4)       400           2         0.0       0.328           400 1.000 1.000                           0.328                 400    0.003
+                k-means (k=2)       400           2         0.0       0.494           400 0.284 0.218                           0.494                 400    0.003
+                   Ward (k=2)       400           2         0.0       0.443           400 0.510 0.525                           0.443                 400    0.029
