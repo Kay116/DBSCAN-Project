@@ -58,33 +58,68 @@ def load_wholesale(path=DATA_DIR / "Wholesale customers data.csv"):
 # ---------------------------------------------------------------- NYC Taxi
 TAXI_FEATURES = ["trip_distance", "duration_min", "fare_amount"]
 
+# Eligibility filters. A trip must satisfy ALL of them to enter the sample,
+# so a trip at or beyond an upper limit can never be flagged as unusual.
+# (column, lower bound (exclusive), upper bound (exclusive), unit)
+TAXI_FILTERS = [
+    ("trip_distance", 0.0, 100.0, "miles"),
+    ("duration_min", 0.0, 300.0, "minutes"),
+    ("fare_amount", 0.0, 500.0, "USD"),
+]
 
-def clean_taxi(df):
-    """Build features and drop impossible trips from a raw TLC Yellow Taxi table."""
+
+def _add_duration(df):
     df = df.copy()
     pickup = pd.to_datetime(df["tpep_pickup_datetime"])
     dropoff = pd.to_datetime(df["tpep_dropoff_datetime"])
     df["duration_min"] = (dropoff - pickup).dt.total_seconds() / 60.0
-    keep = (
-        (df["trip_distance"] > 0) & (df["trip_distance"] < 100)
-        & (df["duration_min"] > 0) & (df["duration_min"] < 300)
-        & (df["fare_amount"] > 0) & (df["fare_amount"] < 500)
-    )
+    return df
+
+
+def clean_taxi(df):
+    """Build features and drop impossible trips from a raw TLC Yellow Taxi table."""
+    df = _add_duration(df)
+    keep = np.ones(len(df), dtype=bool)
+    for col, lo, hi, _ in TAXI_FILTERS:
+        keep &= (df[col] > lo).to_numpy() & (df[col] < hi).to_numpy()
     return df.loc[keep].dropna(subset=TAXI_FEATURES)
 
 
+def taxi_filter_report(df):
+    """Table of the eligibility filters: thresholds and how many raw trips
+    fall below / above each one (a trip can fail several filters)."""
+    df = _add_duration(df)
+    rows = []
+    for col, lo, hi, unit in TAXI_FILTERS:
+        v = df[col]
+        rows.append({"feature": col, "unit": unit, "keep_if_above": lo, "keep_if_below": hi,
+                     "n_at_or_below_lower": int((v <= lo).sum()),
+                     "n_at_or_above_upper": int((v >= hi).sum()),
+                     "n_missing": int(v.isna().sum())})
+    rep = pd.DataFrame(rows)
+    rep.attrs["n_raw"] = len(df)
+    rep.attrs["n_eligible"] = len(clean_taxi(df))
+    return rep
+
+
+def read_taxi(path=DATA_DIR / "yellow_tripdata_2026-06.parquet"):
+    path = Path(path)
+    return pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path)
+
+
 def load_taxi(path=DATA_DIR / "yellow_tripdata_2026-06.parquet",
-              n_sample=5000, seed=4330):
+              n_sample=5000, seed=4330, raw=None):
     """One month of NYC Yellow Taxi trips -> cleaned random subsample.
 
+    The eligible trips are shuffled once with `seed` and the first `n_sample`
+    are kept, so the 2,000-trip sample is contained in the 5,000-trip sample.
     Reading .parquet needs `pyarrow` (a file-format library, not ML); a .csv
-    export works too. Features: trip distance, duration (minutes), fare.
-    Returns (X, df_sample).
+    export works too. Features: trip distance, duration (minutes), fare,
+    z-scored within the sample. Returns (X, df_sample).
     """
-    path = Path(path)
-    df = pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path)
-    df = clean_taxi(df)
-    sample = df.sample(n=min(n_sample, len(df)), random_state=seed)
+    df = clean_taxi(read_taxi(path) if raw is None else raw)
+    order = np.random.default_rng(seed).permutation(len(df))
+    sample = df.iloc[order[:min(n_sample, len(df))]]
     X = zscore(sample[TAXI_FEATURES].to_numpy(dtype=float))
     return X, sample.reset_index(drop=True)
 

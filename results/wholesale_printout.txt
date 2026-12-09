@@ -1,20 +1,35 @@
 wholesale: n = 440, d = 6
 
-No setting gives >= 2 clusters with <= 20% noise: DBSCAN finds one dense group plus outliers. Using eps=1.683, MinPts=12 (7.7% of points flagged as outliers).
+No setting gives >= 2 clusters with <= 20% noise: DBSCAN finds one dense group plus outliers. Using MinPts=12 and the smallest eps that flags <= 10% of points: eps=1.683 (7.7% flagged).
+
+DBSCAN setting rule: outliers
 
 Top DBSCAN settings:
-   eps  min_pts  n_clusters  noise_frac  silhouette
-0.581        7           2    0.959091    0.722315
-0.758       12           2    0.900000    0.600017
-0.664        7           3    0.906818    0.556688
-0.866       12           2    0.656818    0.496189
-0.989       16           2    0.518182    0.437500
-0.758        7           3    0.722727    0.389171
-0.866       16           3    0.768182    0.376641
-0.989        7           2    0.327273    0.243698
+   eps  min_pts  n_clusters  noise_frac  silhouette  n_silhouette
+0.581        7           2    0.959091    0.722315            18
+0.758       12           2    0.900000    0.600017            44
+0.664        7           3    0.906818    0.556688            41
+0.866       12           2    0.656818    0.496189           151
+0.989       16           2    0.518182    0.437500           212
+0.758        7           3    0.722727    0.389171           122
+0.866       16           3    0.768182    0.376641           102
+0.989        7           2    0.327273    0.243698           296
 
-Comparison:
-                         method  n_clusters  noise_frac  silhouette  seconds
-DBSCAN (eps=1.683, min_pts=12)           1       0.077         NaN    0.006
-                 k-means (k=2)           2       0.000       0.276    0.002
-                    Ward (k=2)           2       0.000       0.258    0.026
+Comparison (all methods on the same 440 points):
+                         method  n_points  n_clusters  noise_frac  silhouette  n_silhouette  silhouette_on_dbscan_clustered  n_dbscan_clustered  seconds
+DBSCAN (eps=1.683, min_pts=12)       440           1       0.077         NaN             0                             NaN                 406    0.005
+                 k-means (k=2)       440           2       0.000       0.276           440                             NaN                 406    0.002
+                    Ward (k=2)       440           2       0.000       0.258           440                             NaN                 406    0.030
+Silhouette on the 406 DBSCAN-clustered points: n/a (a method has fewer than 2 clusters on those points).
+
+Outlier fallback under different noise caps:
+  noise_cap   eps  min_pts  n_clusters  noise_frac
+      0.05 1.923       12           1       0.043
+      0.10 1.683       12           1       0.077
+      0.15 1.474       12           1       0.118
+      0.20 1.290       12           1       0.182
+
+Subsample stability (50 pairs of 80% subsamples without replacement, eps=1.683, MinPts=12 fixed):
+  mean overlap 282 customers; mean noise fraction per run 8.7% (full data 7.7%)
+  flag agreement on the overlap 0.989; Jaccard of the two flagged sets 0.885
+  customers flagged in >= 90% of their runs: 34; of the 34 flagged on the full data, 34 are among them

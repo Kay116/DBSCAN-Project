@@ -1,18 +1,42 @@
 seeds: n = 210, d = 7
+PILOT: the variety labels are NOT used to choose eps, MinPts or k; they are used only to compute ARI, NMI and the cross-tabulation.
+
+DBSCAN setting rule: clusters
 
 Top DBSCAN settings:
-   eps  min_pts  n_clusters  noise_frac  silhouette      ARI      NMI
-1.240       18           2    0.100000    0.469107 0.414050 0.470704
-0.991       14           3    0.380952    0.516647 0.409631 0.527290
-1.109       14           2    0.142857    0.480975 0.405604 0.468257
-0.991        8           2    0.185714    0.483939 0.385409 0.453246
-0.886        8           2    0.304762    0.545379 0.327671 0.427195
-1.109       18           2    0.280952    0.533293 0.309152 0.402893
-0.792        8           3    0.495238    0.561091 0.264055 0.437362
-0.991       18           3    0.495238    0.551443 0.242872 0.428357
+   eps  min_pts  n_clusters  noise_frac  silhouette  n_silhouette      ARI      NMI
+1.240       18           2    0.100000    0.469107           189 0.414050 0.470704
+0.991       14           3    0.380952    0.516647           130 0.409631 0.527290
+1.109       14           2    0.142857    0.480975           180 0.405604 0.468257
+0.991        8           2    0.185714    0.483939           171 0.385409 0.453246
+0.886        8           2    0.304762    0.545379           146 0.327671 0.427195
+1.109       18           2    0.280952    0.533293           151 0.309152 0.402893
+0.792        8           3    0.495238    0.561091           106 0.264055 0.437362
+0.991       18           3    0.495238    0.551443           106 0.242872 0.428357
 
-Comparison:
-                        method  n_clusters  noise_frac  silhouette   ARI   NMI  seconds
-DBSCAN (eps=1.24, min_pts=18)           2         0.1       0.469 0.414 0.471    0.001
-                k-means (k=3)           3         0.0       0.403 0.798 0.752    0.002
-                   Ward (k=3)           3         0.0       0.393 0.797 0.750    0.005
+Comparison (all methods on the same 210 points):
+                        method  n_points  n_clusters  noise_frac  silhouette  n_silhouette   ARI   NMI  silhouette_on_dbscan_clustered  n_dbscan_clustered  seconds
+DBSCAN (eps=0.991, min_pts=8)       210           2       0.186       0.484           171 0.385 0.453                           0.484                 171    0.001
+                k-means (k=2)       210           2       0.000       0.457           210 0.493 0.578                           0.484                 171    0.001
+                   Ward (k=2)       210           2       0.000       0.461           210 0.476 0.565                           0.487                 171    0.004
+
+DBSCAN (eps=0.991, min_pts=8): variety x cluster
+          cluster 0  cluster 1  noise
+class                                
+Canadian         61          0      9
+Kama             54          0     16
+Rosa              2         54     14
+
+k-means (k=2): variety x cluster
+          cluster 0  cluster 1  noise
+class                                
+Canadian          0         70      0
+Kama             13         57      0
+Rosa             70          0      0
+
+Ward (k=2): variety x cluster
+          cluster 0  cluster 1  noise
+class                                
+Canadian         70          0      0
+Kama             66          4      0
+Rosa              4         66      0
