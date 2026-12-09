@@ -14,11 +14,10 @@ Top DBSCAN settings:
 0.792        8           3    0.495238    0.561091           106 0.264055 0.437362
 0.991       18           3    0.495238    0.551443           106 0.242872 0.428357
 
-Comparison (all methods on the same 210 points):
+Comparison (both methods on the same 210 points):
                         method  n_points  n_clusters  noise_frac  silhouette  n_silhouette   ARI   NMI  silhouette_on_dbscan_clustered  n_dbscan_clustered  seconds
 DBSCAN (eps=0.991, min_pts=8)       210           2       0.186       0.484           171 0.385 0.453                           0.484                 171    0.001
                 k-means (k=2)       210           2       0.000       0.457           210 0.493 0.578                           0.484                 171    0.001
-                   Ward (k=2)       210           2       0.000       0.461           210 0.476 0.565                           0.487                 171    0.004
 
 DBSCAN (eps=0.991, min_pts=8): variety x cluster
           cluster 0  cluster 1  noise
@@ -33,10 +32,3 @@ class
 Canadian          0         70      0
 Kama             13         57      0
 Rosa             70          0      0
-
-Ward (k=2): variety x cluster
-          cluster 0  cluster 1  noise
-class                                
-Canadian         70          0      0
-Kama             66          4      0
-Rosa              4         66      0

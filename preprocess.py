@@ -1,6 +1,6 @@
 """Data loading and preprocessing (NumPy + pandas only).
 
-Every clustering method (DBSCAN and the baselines) receives the SAME
+Both clustering methods (DBSCAN and k-means) receives the SAME
 preprocessed matrix for a given dataset.
 """
 from pathlib import Path
