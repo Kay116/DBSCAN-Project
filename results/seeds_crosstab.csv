@@ -5,6 +5,3 @@ method,class,cluster 0,cluster 1,noise
 k-means (k=2),Canadian,0,70,0
 k-means (k=2),Kama,13,57,0
 k-means (k=2),Rosa,70,0,0
-Ward (k=2),Canadian,70,0,0
-Ward (k=2),Kama,66,4,0
-Ward (k=2),Rosa,4,66,0

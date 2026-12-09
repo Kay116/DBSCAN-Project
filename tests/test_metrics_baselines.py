@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from baselines import agglomerative_ward, kmeans
+from baselines import kmeans
 from metrics import (adjusted_rand_index, cluster_summary,
                      normalized_mutual_info, silhouette_score)
 from preprocess import zscore
@@ -62,19 +62,6 @@ def test_kmeans_recovers_blobs():
     labels, centers, inertia = kmeans(X, 3, seed=0)
     assert adjusted_rand_index(y, labels) == pytest.approx(1.0)
     assert inertia > 0 and centers.shape == (3, 2)
-
-
-def test_ward_recovers_blobs():
-    X, y = make_blobs(FAR_BLOBS, n_per=30, seed=3)
-    assert adjusted_rand_index(y, agglomerative_ward(X, 3)) == pytest.approx(1.0)
-
-
-def test_ward_matches_scikit_learn():
-    skc = pytest.importorskip("sklearn.cluster")
-    X, _ = make_blobs([[0, 0], [2, 1], [1, 3], [4, 4]], n_per=40, sd=0.9, seed=5)
-    for k in (2, 3, 5):
-        ref = skc.AgglomerativeClustering(n_clusters=k, linkage="ward").fit_predict(X)
-        assert adjusted_rand_index(ref, agglomerative_ward(X, k)) == pytest.approx(1.0)
 
 
 def test_metrics_match_scikit_learn():

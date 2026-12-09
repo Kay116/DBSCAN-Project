@@ -14,8 +14,7 @@ Top DBSCAN settings:
 0.127        8           3      0.0050    0.240445           398 0.884703 0.863478
 0.098        4           5      0.0225   -0.064803           391 0.760607 0.723549
 
-Comparison (all methods on the same 400 points):
+Comparison (both methods on the same 400 points):
                         method  n_points  n_clusters  noise_frac  silhouette  n_silhouette   ARI   NMI  silhouette_on_dbscan_clustered  n_dbscan_clustered  seconds
-DBSCAN (eps=0.144, min_pts=4)       400           2         0.0       0.328           400 1.000 1.000                           0.328                 400    0.003
+DBSCAN (eps=0.144, min_pts=4)       400           2         0.0       0.328           400 1.000 1.000                           0.328                 400    0.004
                 k-means (k=2)       400           2         0.0       0.494           400 0.284 0.218                           0.494                 400    0.003
-                   Ward (k=2)       400           2         0.0       0.443           400 0.510 0.525                           0.443                 400    0.029

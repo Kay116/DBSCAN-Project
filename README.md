@@ -3,8 +3,7 @@
 MTH 4330 final project: Ei Kay Khaing Myo, Simon Zheng, Moksha Mahey.
 
 We implement DBSCAN (Ester et al., 1996) **from scratch in Python using only
-NumPy and pandas**, compare it with k-means and Ward agglomerative clustering
-(also written from scratch), and evaluate all methods on three datasets: Seeds,
+NumPy and pandas**, compare it with k-means (also written from scratch), and evaluate both methods on three datasets: Seeds,
 Wholesale Customers, and a subsample of NYC Yellow Taxi trips.
 scikit-learn is used **only inside the test suite**, as a trusted reference to
 check correctness. Matplotlib is used only for figures.
@@ -14,12 +13,12 @@ check correctness. Matplotlib is used only for figures.
 | File | Contents |
 |---|---|
 | `dbscan.py` | DBSCAN: chunked distance computation, ε-neighborhoods, core points, BFS cluster expansion, k-distance curve |
-| `baselines.py` | k-means (k-means++ init, restarts) and Ward agglomerative clustering (Lance–Williams update) |
+| `baselines.py` | k-means (k-means++ init, restarts) |
 | `metrics.py` | silhouette score (noise excluded), Adjusted Rand Index, NMI, cluster summary |
 | `preprocess.py` | z-scores, dataset loaders (log transform for Wholesale; taxi eligibility filters `TAXI_FILTERS` and nested 2,000 / 5,000-trip samples), PCA for 2-D plots |
 | `analysis.py` | label-free choice of (ε, MinPts), noise-cap sensitivity, subsample stability of noise flags, silhouette on common points, class × cluster table with a noise column |
 | `synthetic.py` | two moons, Gaussian blobs, and a 10-point example worked out by hand |
-| `experiments/run_experiment.py` | k-distance plot, ε × MinPts grid and curves, DBSCAN vs. baselines on the same points, dataset extras |
+| `experiments/run_experiment.py` | k-distance plot, ε × MinPts grid and curves, DBSCAN vs. k-means on the same points, dataset extras |
 | `tests/` | unit tests (`python -m pytest -q`) |
 | `data/raw/` | raw data files, not committed (download links in `data/README.md`) |
 | `results/` | CSV tables and figures written by the experiments |
@@ -46,7 +45,7 @@ python experiments/run_experiment.py taxi
 4. **Synthetic data**: DBSCAN recovers two moons (ARI = 1) while k-means fails.
 5. **Order invariance**: shuffling the rows leaves core and noise points unchanged.
 6. **Trusted reference (tests only)**: core points, noise points and partitions
-   match `sklearn.cluster.DBSCAN`; Ward, ARI, NMI and silhouette match scikit-learn.
+   match `sklearn.cluster.DBSCAN`; ARI, NMI and silhouette match scikit-learn.
 
 ## Conventions
 

@@ -1,4 +1,4 @@
-"""Run DBSCAN and the baselines on one dataset.
+"""Run DBSCAN and the k-means baseline on one dataset.
 
 Usage (from the repository root):
     python experiments/run_experiment.py moons      # synthetic sanity check
@@ -10,7 +10,7 @@ Outputs go to results/<dataset>_*.csv and results/<dataset>_*.png:
   * k-distance plot (for choosing eps)
   * grid of eps x min_pts with n_clusters, noise %, silhouette, (ARI, NMI)
   * cluster count and noise fraction against eps, one line per MinPts
-  * comparison of the selected DBSCAN setting with k-means and Ward on the
+  * comparison of the selected DBSCAN setting with k-means on the
     SAME points, with the number of points behind each silhouette and a
     silhouette recomputed on the points DBSCAN assigned to clusters
   * dataset-specific extras (see the end of main)
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT))
 from analysis import (OUTLIER_CAP, common_silhouette, crosstab_with_noise,  # noqa: E402
                       noise_cap_sensitivity, select_setting_unsupervised,
                       subsample_stability)
-from baselines import agglomerative_ward, kmeans  # noqa: E402
+from baselines import kmeans  # noqa: E402
 from dbscan import dbscan, k_distances  # noqa: E402
 from metrics import (adjusted_rand_index, cluster_summary,  # noqa: E402
                      normalized_mutual_info, silhouette_score)
@@ -47,8 +47,8 @@ from preprocess import (TAXI_FILTERS, load_seeds, load_taxi, load_wholesale,  # 
 from synthetic import make_moons  # noqa: E402
 
 RESULTS = ROOT / "results"
-TAXI_N_COMPARE = 2000   # all three methods on the same trips (Ward is O(n^3))
-TAXI_N_SCALE = 5000     # DBSCAN and k-means only, to study scale
+TAXI_N_COMPARE = 2000   # DBSCAN and k-means compared on the same trips
+TAXI_N_SCALE = 5000     # same settings on more trips, to study scale
 SEEDS_VARIETIES = {0: "Kama", 1: "Rosa", 2: "Canadian"}
 
 
@@ -135,15 +135,13 @@ def main(name):
                   f"({best.noise_frac:.1%} flagged).")
     eps, m = float(best.eps), int(best.min_pts)
 
-    # 3. DBSCAN vs baselines: same preprocessed X, same points, same metrics
+    # 3. DBSCAN vs k-means: same preprocessed X, same points, same metrics
     (db_labels, _), t_db = timed(dbscan, X, eps, m)
     k = k or choose_k_by_silhouette(X)
     (km_labels, _, _), t_km = timed(kmeans, X, k, seed=0)
-    ward_labels, t_w = timed(agglomerative_ward, X, k)
     labels_by_method = {
         f"DBSCAN (eps={eps}, min_pts={m})": (db_labels, t_db),
         f"k-means (k={k})": (km_labels, t_km),
-        f"Ward (k={k})": (ward_labels, t_w),
     }
     # silhouette on the points DBSCAN assigned to clusters, for every method
     common, n_common = common_silhouette(
@@ -157,7 +155,7 @@ def main(name):
     print(f"\nDBSCAN setting rule: {rule}")
     print("\nTop DBSCAN settings:\n", grid.sort_values(
         "ARI" if y is not None else "silhouette", ascending=False).head(8).to_string(index=False))
-    print("\nComparison (all methods on the same", n, "points):\n",
+    print("\nComparison (both methods on the same", n, "points):\n",
           comp.round(3).to_string(index=False))
     if np.isnan(list(common.values())).all():
         print(f"Silhouette on the {n_common} DBSCAN-clustered points: n/a "
@@ -172,7 +170,7 @@ def main(name):
     if name == "taxi":
         taxi_extras(eps, m, k)
 
-    make_figures(name, X, y, kd, d, grid, db_labels, km_labels, ward_labels, extras)
+    make_figures(name, X, y, kd, d, grid, db_labels, km_labels, extras)
 
 
 # ---------------------------------------------------------------- extras
@@ -234,17 +232,13 @@ def taxi_extras(eps, m, k):
                      **{f"dbscan_{key}": v for key, v in evaluate(Xs, lab, None).items()},
                      "kmeans_silhouette": silhouette_score(Xs, km),
                      **{f"max_{c}": sample[c].max() for c, *_ in TAXI_FILTERS}})
-        if n_s == TAXI_N_COMPARE:
-            _, t_w = timed(agglomerative_ward, Xs, k)
-            rows[-1]["ward_seconds"] = t_w
     scale = pd.DataFrame(rows)
     scale.to_csv(RESULTS / "taxi_scale.csv", index=False)
-    print(f"\nScale (eps={eps}, MinPts={m}, k={k} fixed; Ward is O(n^3) and only run "
-          f"on {TAXI_N_COMPARE}):\n", scale.round(3).to_string(index=False))
+    print(f"\nScale (eps={eps}, MinPts={m}, k={k} fixed):\n", scale.round(3).to_string(index=False))
 
 
 # ---------------------------------------------------------------- figures
-def make_figures(name, X, y, kd, d, grid, db_labels, km_labels, ward_labels, extras):
+def make_figures(name, X, y, kd, d, grid, db_labels, km_labels, extras):
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -282,9 +276,9 @@ def make_figures(name, X, y, kd, d, grid, db_labels, km_labels, ward_labels, ext
         ax.set_title(title)
 
     Z = pca_2d(X)
-    fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharex=True, sharey=True)
-    for ax, lab, title in zip(axes, [db_labels, km_labels, ward_labels],
-                              ["DBSCAN (grey = noise)", "k-means", "Ward"]):
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharex=True, sharey=True)
+    for ax, lab, title in zip(axes, [db_labels, km_labels],
+                              ["DBSCAN (grey = noise)", "k-means"]):
         scatter(ax, Z, lab, title)
     fig.suptitle(f"{name}: first two principal components (n = {n})")
     fig.tight_layout(); fig.savefig(RESULTS / f"{name}_clusters.png", dpi=150); plt.close(fig)
